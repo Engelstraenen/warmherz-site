@@ -12,9 +12,12 @@
   const szenen = Object.fromEntries([...buehne.querySelectorAll('.szene')].map(s => [s.dataset.k, s]));
   // Filme weiter unten (data-spaeter) erst laden, wenn ihr Kapitel naht (schneller erster Aufbau)
   Object.entries(szenen).forEach(([k, sz]) => { const v = sz.querySelector('video[data-spaeter]'); if (!v) return;
-    const lade = () => { if (v.dataset.geladen) return; v.dataset.geladen = 1; v.preload = 'auto'; v.load(); if (v.hasAttribute('data-auto')) v.play().catch(() => {}); };
+    const lade = () => { if (v.dataset.geladen) return; v.dataset.geladen = 1; v.preload = 'auto'; v.load(); if (v.hasAttribute('data-auto')) { v.autoplay = true; v.play().catch(() => {});
+      // Safari spielt Videos in versteckten Szenen nicht ab: beim Einblenden der Szene (spielAn) und beim ersten Tippen erneut starten
+      addEventListener('touchstart', () => { if (v.paused) v.play().catch(() => {}); }, {once: true, passive: true}); } };
     const ks = kaps.filter(x => x.dataset.szene === k); if (!ks.length || !('IntersectionObserver' in window)) return lade();
-    const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); lade(); } }, { rootMargin: '200% 0px' }); ks.forEach(x => o.observe(x)); });
+    const o = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { o.disconnect(); lade(); } }, { rootMargin: '100% 0px' }); ks.forEach(x => o.observe(x)); });
+  const spielAn = sz => { const v = sz.querySelector('video[data-auto]'); if (v && v.dataset.geladen && v.paused) requestAnimationFrame(() => v.play().catch(() => {})); };
   const touch = matchMedia('(hover: none)').matches;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let vw = innerWidth, vh = innerHeight;
@@ -101,7 +104,7 @@
 
     if (k !== aktiv) {
       if (szenen[aktiv]) { szenen[aktiv].classList.remove('an'); szenen[aktiv].style.transform = ''; }
-      aktiv = k; if (szenen[k]) szenen[k].classList.add('an');
+      aktiv = k; if (szenen[k]) { szenen[k].classList.add('an'); spielAn(szenen[k]); }
       document.body.dataset.kap = k;
       skalaAn(idx);
     }
@@ -113,7 +116,7 @@
     const q = nk && szenen[nk] ? clamp((p - 0.78) / 0.22) : 0;
     if (q > 0) {
       const n = szenen[nk];
-      if (kommt !== nk) { if (szenen[kommt]) aufraeumen(szenen[kommt]); kommt = nk; n.classList.add('kommt'); n.dataset.ein = art; }
+      if (kommt !== nk) { if (szenen[kommt]) aufraeumen(szenen[kommt]); kommt = nk; n.classList.add('kommt'); n.dataset.ein = art; spielAn(n); }
       const e = ease(q);
       if (art === 'zoom' && sz) {
         const [zx, zy] = bildZuSchirm(sz, ...punkt(sz, kap.dataset.zoom));

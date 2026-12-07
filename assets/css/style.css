@@ -452,3 +452,18 @@ body:not([data-kap=k1]) .linse-tipp{opacity:0!important;pointer-events:none}
 .stimme{transition:opacity .45s}.stimme.an{transition:opacity .45s .5s}
 .foerder-quelle .mehr{display:inline-flex;font-size:14px}
 .u-foerder{position:relative;min-height:0;padding:10px 0 0}
+/* Nachbesserung Handy 07.12.2026 */
+@media (max-width:400px){
+  .kostenbalken{min-width:0}
+  .thermo-wrap{grid-template-columns:auto minmax(0,1fr);gap:14px 16px}
+  .thermo{height:280px}
+}
+@media (max-width:900px){
+  .tabelle th{font-size:14px;letter-spacing:.03em}
+  .faq details:not([open])>:not(summary),details:not([open])>:not(summary){display:none}
+}
+@media (max-height:500px){
+  .demo-hinweis{font-size:14px;letter-spacing:.02em;padding:4px 8px;bottom:6px;left:6px}
+  .linse-tipp{font-size:14px}
+}
+.fakt{flex-wrap:wrap;row-gap:4px}.fakt b{flex-shrink:0}
